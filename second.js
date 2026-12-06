@@ -1,18 +1,12 @@
 /* =========================
-   AUTH GUARD (safe)
+   AUTH GUARD
 ========================= */
 if (typeof checkAuth === "function") {
   checkAuth();
 }
 
-/* =========================
-   FORMAT TK (স্মার্ট)
-   পূর্ণ সংখ্যা → 5,100
-   দশমিক থাকলে → 5,100.50
-========================= */
-
+/* FORMAT TK */
 function formatTK(value) {
-
   const number = Number(value);
 
   if (Number.isInteger(number)) {
@@ -25,13 +19,8 @@ function formatTK(value) {
   });
 }
 
-
-/* =========================
-   FORMAT EURO
-========================= */
-
+/* FORMAT EURO */
 function formatEuro(value) {
-
   const number = Number(value);
 
   if (Number.isInteger(number)) {
@@ -41,21 +30,13 @@ function formatEuro(value) {
   return number.toFixed(2);
 }
 
-
-/* =========================================================
-   INPUT FORMATTER — দশমিক সহ (Euro-এর জন্য)
-   50.50 → 50.50
-   1000.50 → 1,000.50
-========================================================= */
-
+/* INPUT FORMATTER */
 function setupDecimalFormatter(input, maxDecimals) {
-
   if (!input) return;
 
   maxDecimals = maxDecimals || 2;
 
   input.addEventListener("input", function() {
-
     let value = this.value;
 
     value = value.replace(/,/g, ".");
@@ -64,7 +45,6 @@ function setupDecimalFormatter(input, maxDecimals) {
     const firstDot = value.indexOf(".");
 
     if (firstDot !== -1) {
-
       const intPart = value.substring(0, firstDot);
 
       const decPart = value
@@ -76,7 +56,6 @@ function setupDecimalFormatter(input, maxDecimals) {
     }
 
     if (value.includes(".")) {
-
       const [intPart, decPart] = value.split(".");
 
       const formattedInt = intPart ?
@@ -84,9 +63,7 @@ function setupDecimalFormatter(input, maxDecimals) {
         "0";
 
       this.value = formattedInt + "." + decPart;
-
     } else {
-
       this.value = value ?
         Number(value).toLocaleString("en-IN") :
         "";
@@ -94,35 +71,15 @@ function setupDecimalFormatter(input, maxDecimals) {
   });
 }
 
-
-/* =========================
-   INPUTS
-========================= */
-
-const euroInput =
-  document.getElementById("euro");
-
-const rateInput =
-  document.getElementById("rate");
-
-
-/* =========================
-   ATTACH FORMATTER
-   Euro → decimal (300.00 ✅)
-========================= */
+/* INPUTS */
+const euroInput = document.getElementById("euro");
+const rateInput = document.getElementById("rate");
 
 setupDecimalFormatter(euroInput, 2);
 
-
-/* =========================
-   RATE INPUT FILTER
-   কমা (,) → ডট (.)
-========================= */
-
+/* RATE FILTER */
 if (rateInput) {
-
   rateInput.addEventListener("keydown", function(event) {
-
     if (
       event.key === "e" ||
       event.key === "E" ||
@@ -134,9 +91,7 @@ if (rateInput) {
     }
   });
 
-
   rateInput.addEventListener("input", function() {
-
     let value = this.value;
 
     value = value.replace(/,/g, ".");
@@ -145,35 +100,23 @@ if (rateInput) {
     const firstDot = value.indexOf(".");
 
     if (firstDot !== -1) {
-
       value =
         value.substring(0, firstDot + 1) +
-        value
-        .substring(firstDot + 1)
-        .replace(/\./g, "");
+        value.substring(firstDot + 1).replace(/\./g, "");
     }
 
     this.value = value;
   });
 }
 
-
-/* =========================
-   GET VALUES
-========================= */
-
+/* GET VALUES */
 function getEuro() {
-
   if (!euroInput) return 0;
 
-  return parseFloat(
-    euroInput.value.replace(/,/g, "")
-  );
+  return parseFloat(euroInput.value.replace(/,/g, ""));
 }
 
-
 function getRate() {
-
   if (!rateInput) return 0;
 
   return parseFloat(
@@ -181,79 +124,62 @@ function getRate() {
   );
 }
 
-
-/* =========================================================
-   BUTTON 1 — বোনাস সহ
-   (calculation অপরিবর্তিত)
-========================================================= */
-
+/* BUTTON 1 — খরচ এবং বোনাস সহ */
 function calculateEuro() {
-
   const euro = getEuro();
   const rate = getRate();
 
-  const resultBox =
-    document.getElementById("result");
-
+  const resultBox = document.getElementById("result");
 
   if (!euro || !rate || euro <= 0 || rate <= 0) {
     resultBox.innerText = "৳ —";
     return;
   }
 
+  const expense = getCommissionExpense(euro);
+  const euroAfterExpense = euro - expense;
 
-  const bonus = euro >= 501 ? 7.80 : 5.90;
+  const bdBeforePercentage = euroAfterExpense * rate;
+  const bdFinal = bdBeforePercentage * 1.025;
 
-  const euroAfterBonus = euro - bonus;
-
-  const bdBeforePercentage =
-    euroAfterBonus * rate;
-
-  const bdFinal =
-    bdBeforePercentage * 1.025;
-
-
-  resultBox.innerText =
-    "৳ " + formatTK(bdFinal);
+  resultBox.innerText = "৳ " + formatTK(bdFinal);
 }
 
-
-/* =========================================================
-   BUTTON 2 — খরচ আলাদা
-   (calculation অপরিবর্তিত)
-========================================================= */
-
+/* BUTTON 2 — খরচ আলাদা */
 function calculateSeparateCost() {
-
   const euro = getEuro();
   const rate = getRate();
 
-  const resultBox =
-    document.getElementById("costResult");
-
+  const resultBox = document.getElementById("costResult");
+  const message = document.getElementById("separateCostMessage");
 
   if (!euro || !rate || euro <= 0 || rate <= 0) {
     resultBox.innerText = "৳ —";
+
+    if (message) {
+      message.innerText = "";
+    }
+
     return;
   }
 
+  /* আগের হিসাব অপরিবর্তিত */
+  const bdBeforePercentage = euro * rate;
+  const bdFinal = bdBeforePercentage * 1.025;
 
-  const bdBeforePercentage =
-    euro * rate;
+  resultBox.innerText = "৳ " + formatTK(bdFinal);
 
-  const bdFinal =
-    bdBeforePercentage * 1.025;
+  /* আলাদা কমিশন €500 সীমা অনুযায়ী */
+  const commission = getSeparateCommission(euro);
 
-
-  resultBox.innerText =
-    "৳ " + formatTK(bdFinal);
+  if (message) {
+    message.innerText =
+      "আলাদা কমিশন দিতে হবে: € " +
+      formatEuro(commission);
+  }
 }
 
-
-/* =========================
-   ENTER KEY
-========================= */
-
+/* ENTER KEY */
 if (euroInput) {
   euroInput.addEventListener("keydown", function(event) {
     if (event.key === "Enter") {
@@ -263,7 +189,6 @@ if (euroInput) {
     }
   });
 }
-
 
 if (rateInput) {
   rateInput.addEventListener("keydown", function(event) {
