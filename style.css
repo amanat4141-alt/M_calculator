@@ -1648,3 +1648,17 @@ body.theme-pink {
 #usersList .delete-btn {
   margin-top: 8px;
 }
+
+
+
+.separate-commission-box {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #000;
+  font-size: 17px;
+  font-weight: 800;
+  text-align: center;
+}
